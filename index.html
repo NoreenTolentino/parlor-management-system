@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayan — Salon &amp; Parlor Management System</title>
+  <style>
+    :root {
+      --bg-page: #f8f5f2;
+      --bg-surface: #ffffff;
+      --bg-elevated: #fcfaf8;
+      --bg-subtle: #f1ebe6;
+      --bg-sidebar: #1b1517;
+
+      --text-main: #1f181a;
+      --text-muted: #6c5d61;
+      --text-inv: #f7f2f0;
+      --text-inv-muted: #a99b9f;
+
+      --border-soft: #e6ddd7;
+      --border-strong: #d4c6be;
+
+      --accent: #8e354a;
+      --accent-hover: #732739;
+      --accent-soft: #f8e8ec;
+      --gold: #a97c38;
+      --gold-soft: #f7efe0;
+
+      --ok-bg: #e6f4ed;
+      --ok-text: #176641;
+      --warn-bg: #fef3dc;
+      --warn-text: #8c5800;
+      --busy-bg: #fce9ec;
+      --busy-text: #992235;
+
+      --radius-sm: 9px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+
+      --shadow-xs: 0 1px 2px rgba(27, 21, 23, 0.04);
+      --shadow-sm: 0 8px 24px rgba(27, 21, 23, 0.05);
+      --shadow-md: 0 14px 34px rgba(27, 21, 23, 0.09);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: var(--bg-sidebar);
+      color: var(--text-inv);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 0;
+    }
+
+    .brand-emblem {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #a64159 0%, #6e2335 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 18px rgba(166, 65, 89, 0.35);
+    }
+
+    .brand > div {
+      min-width: 0;
+    }
+
+    .brand-name {
+      display: block;
+      font-size: 1.06rem;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-inv-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-caption {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-inv-muted);
+      padding-left: 10px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-inv-muted);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.45;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .nav-link.active {
+      background: rgba(166, 65, 89, 0.24);
+      color: #ffdce4;
+    }
+
+    .nav-link.active .nav-dot {
+      opacity: 1;
+      background: #f08da4;
+    }
+
+    .sidebar-staff {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .staff-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .staff-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f4d8df;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .staff-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .staff-text strong,
+    .staff-text small {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .staff-text strong {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .staff-text small {
+      font-size: 0.7rem;
+      color: var(--text-inv-muted);
+    }
+
+    .presence-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+    }
+
+    .presence-dot.open {
+      background: #36c982;
+    }
+
+    .presence-dot.busy {
+      background: #f26d85;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.76rem;
+      color: var(--text-inv-muted);
+    }
+
+    .sidebar-footer p {
+      margin: 6px 0 0;
+    }
+
+    .phase-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #eab975;
+    }
+
+    .main-area {
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      max-width: 1400px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 6px;
+    }
+
+    .topbar-title {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn,
+    .btn-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:hover,
+    .btn-sm:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn {
+      padding: 10px 18px;
+      font-size: 0.86rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(142, 53, 74, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      background: #b02237;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    .btn-ghost {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-ghost:hover {
+      background: #e5dbd3;
+    }
+
+    .btn-danger-ghost {
+      background: #fdf0f2;
+      color: #a12034;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #f9dce0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .kpi-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-trend {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .kpi-trend.positive {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .kpi-trend.neutral {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .kpi-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel-heading-text {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.14rem;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    .panel-header p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.open {
+      background: #1b8a55;
+    }
+
+    .dot.busy {
+      background: #b8293d;
+    }
+
+    .dot.finishing {
+      background: #c77d0a;
+    }
+
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .chair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .chair-card {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .chair-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+
+    .chair-card.is-open {
+      border-color: #b7dfc9;
+      background: #f6fbf8;
+    }
+
+    .chair-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chair-code {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+    }
+
+    .chair-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.35;
+    }
+
+    .chair-detail {
+      margin: 5px 0 12px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .progress-track {
+      height: 5px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .progress-fill.busy {
+      background: var(--accent);
+    }
+
+    .progress-fill.open {
+      background: #23965e;
+    }
+
+    .progress-fill.finishing {
+      background: #d18711;
+    }
+
+    .chair-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .inline-link {
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .inline-link:hover {
+      text-decoration: underline;
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-pill.busy {
+      background: var(--busy-bg);
+      color: var(--busy-text);
+    }
+
+    .status-pill.open {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-pill.finishing {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .queue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      min-width: 0;
+    }
+
+    .queue-item.is-next {
+      border-color: #dfb7c1;
+      background: #fdf7f8;
+    }
+
+    .queue-num {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+
+    .queue-info {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .queue-info strong,
+    .queue-info span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-info strong {
+      font-size: 0.88rem;
+    }
+
+    .queue-info span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .wait-tag {
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .wait-tag.priority {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .toolbar-right {
+      min-width: 0;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--text-main);
+      color: #fff;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .formula-card {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .formula-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .formula-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .formula-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .formula-title-wrap {
+      min-width: 0;
+    }
+
+    .formula-head h3 {
+      margin: 7px 0 0;
+      font-size: 1.04rem;
+      line-height: 1.3;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tag-pill.alt {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .tag-pill.gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .updated-tag {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .formula-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.81rem;
+    }
+
+    .formula-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .formula-row span {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      padding-top: 4px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 520px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-elevated);
+    }
+
+    .table-sub {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+    }
+
+    .status-dot.active::before {
+      background: var(--ok-text);
+    }
+
+    .status-dot.paused::before {
+      background: var(--warn-text);
+    }
+
+    .receipt-box {
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .receipt-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .receipt-line,
+    .receipt-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .receipt-line span,
+    .receipt-total span {
+      overflow-wrap: anywhere;
+    }
+
+    .receipt-line strong,
+    .receipt-total strong {
+      white-space: nowrap;
+    }
+
+    .muted-line {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .receipt-divider {
+      border-top: 1px dashed var(--border-strong);
+      margin: 2px 0;
+    }
+
+    .receipt-total strong {
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .note-drawer {
+      margin-top: 14px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      background: var(--bg-elevated);
+    }
+
+    .note-drawer summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .drawer-copy {
+      margin: 8px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 20, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 60;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop:target {
+      display: grid;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 490px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-compact {
+      max-width: 410px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-subtle);
+      font-weight: 700;
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .modal-form input,
+    .modal-form select,
+    .modal-form textarea {
+      width: 100%;
+      max-width: 100%;
+      font: inherit;
+      font-weight: 400;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .modal-form textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .delete-copy {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .formula-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        overflow-y: visible;
+        gap: 14px;
+        padding: 18px 20px;
+      }
+
+      .brand {
+        padding-bottom: 12px;
+      }
+
+      .nav-caption {
+        display: none;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .nav-link {
+        padding: 8px 12px;
+        font-size: 0.82rem;
+      }
+
+      .sidebar-staff,
+      .sidebar-footer {
+        display: none;
+      }
+
+      .split-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main-area {
+        padding: 20px 16px;
+        gap: 18px;
+      }
+
+      .panel {
+        padding: 18px 16px;
+        border-radius: var(--radius-md);
+      }
+
+      .topbar h1 {
+        font-size: 1.38rem;
+      }
+
+      .formula-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid,
+      .chair-grid,
+      .form-row-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .topbar-actions {
+        width: 100%;
+      }
+
+      .topbar-actions .btn {
+        flex: 1 1 auto;
+      }
+
+      .modal-footer .btn {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-emblem">A</div>
+        <div>
+          <strong class="brand-name">AYAN</strong>
+          <span class="brand-sub">Salon &amp; Parlor Management</span>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-caption">OPERATIONS</span>
+        <nav class="nav-list" aria-label="Primary Navigation">
+          <a href="#floor-section" class="nav-link active">
+            <span class="nav-dot"></span>Studio Floor &amp; Chairs
+          </a>
+          <a href="#formula-section" class="nav-link">
+            <span class="nav-dot"></span>Client Formula Vault
+          </a>
+          <a href="#services-section" class="nav-link">
+            <span class="nav-dot"></span>Services &amp; Rates
+          </a>
+          <a href="#checkout-section" class="nav-link">
+            <span class="nav-dot"></span>Billing &amp; Checkout
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-staff">
+        <span class="nav-caption">ON DUTY TODAY</span>
+        <div class="staff-pills">
+          <div class="staff-row">
+            <span class="avatar">R</span>
+            <div class="staff-text">
+              <strong>Rae Mendoza</strong>
+              <small>Senior Colorist</small>
+            </div>
+            <span class="presence-dot busy" title="In Session"></span>
+          </div>
+          <div class="staff-row">
+            <span class="avatar">K</span>
+            <div class="staff-text">
+              <strong>Ken Navarro</strong>
+              <small>Master Barber</small>
+            </div>
+            <span class="presence-dot open" title="Available"></span>
+          </div>
+          <div class="staff-row">
+            <span class="avatar">A</span>
+            <div class="staff-text">
+              <strong>Ara Velasco</strong>
+              <small>Treatment Specialist</small>
+            </div>
+            <span class="presence-dot busy" title="In Session"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="phase-pill">UI PROTOTYPE • V1.0</span>
+        <p>Ayan Salon &amp; Parlor Management System — Pure HTML &amp; CSS architecture.</p>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div class="eyebrow">AYAN STUDIO SUITE • MAIN BRANCH</div>
+          <h1>Salon &amp; Parlor Management System</h1>
+          <p class="subtitle">Live chair dispatch, client hair formula vault, service catalog, and checkout ledger.</p>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="#walkin-modal" class="btn btn-secondary">+ Walk-In Guest</a>
+          <a href="#add-formula-modal" class="btn btn-primary">+ New Client Formula</a>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="Studio Metrics">
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Chair Utilization</span>
+            <span class="kpi-trend positive">75% Active</span>
+          </div>
+          <strong class="kpi-value">3 / 4</strong>
+          <span class="kpi-note">Chair 02 sanitized &amp; ready now</span>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Lobby Queue</span>
+            <span class="kpi-trend neutral">4 Guests</span>
+          </div>
+          <strong class="kpi-value">~20m</strong>
+          <span class="kpi-note">Average estimated wait time</span>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Client Formulas</span>
+            <span class="kpi-trend positive">+12 this week</span>
+          </div>
+          <strong class="kpi-value">142</strong>
+          <span class="kpi-note">Saved color ratios &amp; clipper guards</span>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Projected Gross</span>
+            <span class="kpi-trend positive">8 Tickets</span>
+          </div>
+          <strong class="kpi-value">₱16,450</strong>
+          <span class="kpi-note">Today's active &amp; completed services</span>
+        </article>
+      </section>
+
+      <section id="floor-section" class="split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-heading-text">
+              <h2>Live Styling Stations</h2>
+              <p>Real-time chair status, active service progress, and assigned stylist</p>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><i class="dot open"></i>Available</span>
+              <span class="legend-item"><i class="dot busy"></i>In Session</span>
+              <span class="legend-item"><i class="dot finishing"></i>Finishing</span>
+            </div>
+          </div>
+
+          <div class="chair-grid">
+            <article class="chair-card is-busy">
+              <div class="chair-top">
+                <span class="chair-code">STATION 01 • COLOR</span>
+                <span class="status-pill busy">In Session</span>
+              </div>
+              <h3>Mia Santos</h3>
+              <p class="chair-detail">Full Balayage Touch-up + Gloss Toner</p>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill busy" style="width: 65%"></div>
+              </div>
+              <div class="chair-meta">
+                <span>Stylist: <strong>Rae</strong></span>
+                <span>~35m remaining</span>
+              </div>
+            </article>
+
+            <article class="chair-card is-open">
+              <div class="chair-top">
+                <span class="chair-code">STATION 02 • CUT</span>
+                <span class="status-pill open">Available</span>
+              </div>
+              <h3>Open for Next Guest</h3>
+              <p class="chair-detail">Tools sterilized • Ready for walk-in or booking</p>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill open" style="width: 100%"></div>
+              </div>
+              <div class="chair-meta">
+                <span>Barber: <strong>Ken</strong></span>
+                <a href="#walkin-modal" class="inline-link">Assign Guest →</a>
+              </div>
+            </article>
+
+            <article class="chair-card is-finishing">
+              <div class="chair-top">
+                <span class="chair-code">STATION 03 • GROOMING</span>
+                <span class="status-pill finishing">Finishing</span>
+              </div>
+              <h3>Carlo Reyes</h3>
+              <p class="chair-detail">Low Taper Fade + Hot Towel Beard Sculpt</p>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill finishing" style="width: 88%"></div>
+              </div>
+              <div class="chair-meta">
+                <span>Barber: <strong>Marco</strong></span>
+                <a href="#checkout-section" class="inline-link">Review Bill →</a>
+              </div>
+            </article>
+
+            <article class="chair-card is-busy">
+              <div class="chair-top">
+                <span class="chair-code">STATION 04 • CARE</span>
+                <span class="status-pill busy">In Session</span>
+              </div>
+              <h3>Tricia Lim</h3>
+              <p class="chair-detail">Organic Keratin Smoothing Infusion</p>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill busy" style="width: 45%"></div>
+              </div>
+              <div class="chair-meta">
+                <span>Specialist: <strong>Ara</strong></span>
+                <span>~55m remaining</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-header">
+            <div class="panel-heading-text">
+              <h2>Lobby Queue</h2>
+              <p>Upcoming walk-ins &amp; scheduled guests</p>
+            </div>
+            <a href="#walkin-modal" class="btn-sm btn-ghost">+ Add</a>
+          </div>
+
+          <ul class="queue-list">
+            <li class="queue-item is-next">
+              <span class="queue-num">01</span>
+              <div class="queue-info">
+                <strong>Paolo Cruz</strong>
+                <span>Skin Fade • Requested: Ken</span>
+              </div>
+              <span class="wait-tag priority">Seat Now</span>
+            </li>
+            <li class="queue-item">
+              <span class="queue-num">02</span>
+              <div class="queue-info">
+                <strong>Hannah Mendoza</strong>
+                <span>Curtain Bangs &amp; Silk Blowout</span>
+              </div>
+              <span class="wait-tag">~15m</span>
+            </li>
+            <li class="queue-item">
+              <span class="queue-num">03</span>
+              <div class="queue-info">
+                <strong>Devon Sy</strong>
+                <span>Textured Crop + Scalp Wash</span>
+              </div>
+              <span class="wait-tag">~25m</span>
+            </li>
+            <li class="queue-item">
+              <span class="queue-num">04</span>
+              <div class="queue-info">
+                <strong>Bianca Tan</strong>
+                <span>Root Smudge Formula #14</span>
+              </div>
+              <span class="wait-tag">~35m</span>
+            </li>
+          </ul>
+        </aside>
+      </section>
+
+      <section id="formula-section" class="panel">
+        <div class="panel-header">
+          <div class="panel-heading-text">
+            <h2>Client Hair Formula Vault</h2>
+            <p>Precision color ratios, developer levels, clipper guards, and scalp sensitivity records</p>
+          </div>
+          <div class="toolbar-right">
+            <div class="filter-row" role="tablist" aria-label="Formula Categories">
+              <span class="chip active">All Records (142)</span>
+              <span class="chip">Color &amp; Dye</span>
+              <span class="chip">Cuts &amp; Fades</span>
+              <span class="chip">Treatments</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="formula-grid">
+          <article class="formula-card">
+            <div class="formula-body">
+              <div class="formula-head">
+                <div class="formula-title-wrap">
+                  <span class="tag-pill">COLOR CHEMISTRY</span>
+                  <h3>Camille Navarro</h3>
+                </div>
+                <span class="updated-tag">Nov 2026</span>
+              </div>
+
+              <div class="formula-box">
+                <div class="formula-row">
+                  <span>Formula Ratio</span>
+                  <strong>6.1 Ash Blonde + 20vol Developer (1:1.5)</strong>
+                </div>
+                <div class="formula-row">
+                  <span>Processing</span>
+                  <strong>35 mins • Bond-multiplier added</strong>
+                </div>
+                <div class="formula-row">
+                  <span>Stylist Note</span>
+                  <strong>Avoid direct high heat on mid-lengths</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <a href="#edit-formula-modal" class="btn-sm btn-ghost">Edit Formula</a>
+              <a href="#delete-confirm-modal" class="btn-sm btn-danger-ghost">Delete</a>
+            </div>
+          </article>
+
+          <article class="formula-card">
+            <div class="formula-body">
+              <div class="formula-head">
+                <div class="formula-title-wrap">
+                  <span class="tag-pill alt">CUT &amp; GUARD</span>
+                  <h3>Joshua Villanueva</h3>
+                </div>
+                <span class="updated-tag">Nov 2026</span>
+              </div>
+
+              <div class="formula-box">
+                <div class="formula-row">
+                  <span>Sides &amp; Taper</span>
+                  <strong>Mid Drop Fade • #0.5 blended to #2</strong>
+                </div>
+                <div class="formula-row">
+                  <span>Crown &amp; Fringe</span>
+                  <strong>Point-cut texture • ~2.5 inches</strong>
+                </div>
+                <div class="formula-row">
+                  <span>Styling Finish</span>
+                  <strong>Matte clay • Natural neck outline</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <a href="#edit-formula-modal" class="btn-sm btn-ghost">Edit Formula</a>
+              <a href="#delete-confirm-modal" class="btn-sm btn-danger-ghost">Delete</a>
+            </div>
+          </article>
+
+          <article class="formula-card">
+            <div class="formula-body">
+              <div class="formula-head">
+                <div class="formula-title-wrap">
+                  <span class="tag-pill gold">CARE &amp; TREATMENT</span>
+                  <h3>Denise Ramos</h3>
+                </div>
+                <span class="updated-tag">Oct 2026</span>
+              </div>
+
+              <div class="formula-box">
+                <div class="formula-row">
+                  <span>Custom Infusion</span>
+                  <strong>Keratin Mask (40ml) + Argan Elixir (5ml)</strong>
+                </div>
+                <div class="formula-row">
+                  <span>Thermal Limit</span>
+                  <strong>180°C max • Fine color-treated strands</strong>
+                </div>
+                <div class="formula-row">
+                  <span>Aftercare</span>
+                  <strong>Sulfate-free cleanse after 72 hours</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <a href="#edit-formula-modal" class="btn-sm btn-ghost">Edit Formula</a>
+              <a href="#delete-confirm-modal" class="btn-sm btn-danger-ghost">Delete</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="split-grid">
+        <div id="services-section" class="panel">
+          <div class="panel-header">
+            <div class="panel-heading-text">
+              <h2>Service Catalog &amp; Commission Split</h2>
+              <p>Standard studio rates, service durations, and stylist/studio revenue share</p>
+            </div>
+            <a href="#add-service-modal" class="btn-sm btn-ghost">+ Add Service</a>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Duration</th>
+                  <th>Rate</th>
+                  <th>Stylist / Studio</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Signature Haircut &amp; Scalp Wash</strong>
+                    <span class="table-sub">Includes consultation &amp; blow-dry finish</span>
+                  </td>
+                  <td>45 mins</td>
+                  <td><strong>₱480</strong></td>
+                  <td>60% / 40%</td>
+                  <td><span class="status-dot active">Active</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Full Balayage &amp; Gloss Toner</strong>
+                    <span class="table-sub">Includes bond protection treatment</span>
+                  </td>
+                  <td>180 mins</td>
+                  <td><strong>₱3,800</strong></td>
+                  <td>50% / 50%</td>
+                  <td><span class="status-dot active">Active</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Organic Keratin Smoothing</strong>
+                    <span class="table-sub">Formaldehyde-free frizz control</span>
+                  </td>
+                  <td>120 mins</td>
+                  <td><strong>₱2,400</strong></td>
+                  <td>55% / 45%</td>
+                  <td><span class="status-dot active">Active</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Hot Towel Beard Sculpt</strong>
+                    <span class="table-sub">Essential oil steam + straight-razor edge</span>
+                  </td>
+                  <td>30 mins</td>
+                  <td><strong>₱320</strong></td>
+                  <td>60% / 40%</td>
+                  <td><span class="status-dot paused">Seasonal</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside id="checkout-section" class="panel receipt-panel">
+          <div class="panel-header">
+            <div class="panel-heading-text">
+              <h2>Checkout Ticket</h2>
+              <p>Station 03 • Carlo Reyes</p>
+            </div>
+            <span class="badge badge-soft">Ready to Settle</span>
+          </div>
+
+          <div class="receipt-box">
+            <div class="receipt-meta">
+              <span>Ticket #AYN-1048</span>
+              <span>Barber: Marco</span>
+            </div>
+            <div class="receipt-divider"></div>
+            <div class="receipt-line">
+              <span>Low Taper Fade</span>
+              <strong>₱480.00</strong>
+            </div>
+            <div class="receipt-line">
+              <span>Hot Towel Beard Sculpt</span>
+              <strong>₱320.00</strong>
+            </div>
+            <div class="receipt-line muted-line">
+              <span>Matte Styling Clay (Travel Jar)</span>
+              <strong>₱150.00</strong>
+            </div>
+            <div class="receipt-divider"></div>
+            <div class="receipt-total">
+              <span>Total Amount Due</span>
+              <strong>₱950.00</strong>
+            </div>
+          </div>
+
+          <details class="note-drawer">
+            <summary>Commission &amp; Settlement Breakdown</summary>
+            <p class="drawer-copy">
+              Barber Commission (60% services + 10% retail): <strong>₱495.00</strong> • Studio Net: <strong>₱455.00</strong>
+            </p>
+          </details>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <div id="walkin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="walkin-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="walkin-title">Check-In Walk-In Guest</h2>
+        <a href="#floor-section" class="modal-close" aria-label="Close modal">✕</a>
+      </div>
+      <form class="modal-form" action="#floor-section">
+        <label>
+          Guest Name
+          <input type="text" placeholder="e.g., Miguel Santos" required />
+        </label>
+        <div class="form-row-2">
+          <label>
+            Requested Service
+            <select>
+              <option>Signature Haircut &amp; Wash</option>
+              <option>Full Balayage &amp; Toner</option>
+              <option>Keratin Smoothing</option>
+              <option>Hot Towel Beard Sculpt</option>
+            </select>
+          </label>
+          <label>
+            Assign Station / Stylist
+            <select>
+              <option>Station 02 • Ken (Available)</option>
+              <option>Next Available Stylist</option>
+              <option>Rae Mendoza</option>
+              <option>Ara Velasco</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <a href="#floor-section" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Add to Queue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="add-formula-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-formula-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="add-formula-title">Create Client Hair Formula</h2>
+        <a href="#formula-section" class="modal-close" aria-label="Close modal">✕</a>
+      </div>
+      <form class="modal-form" action="#formula-section">
+        <label>
+          Client Full Name
+          <input type="text" placeholder="e.g., Sofia Mercado" required />
+        </label>
+        <div class="form-row-2">
+          <label>
+            Formula Category
+            <select>
+              <option>Color Chemistry</option>
+              <option>Cut &amp; Guard</option>
+              <option>Care &amp; Treatment</option>
+            </select>
+          </label>
+          <label>
+            Ratio / Clipper Guard
+            <input type="text" placeholder="e.g., 7.1 + 20vol (1:1)" />
+          </label>
+        </div>
+        <label>
+          Processing Time &amp; Sensitivity Notes
+          <textarea rows="3" placeholder="Developer level, processing minutes, scalp or hair condition notes..."></textarea>
+        </label>
+        <div class="modal-footer">
+          <a href="#formula-section" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Formula</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="edit-formula-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-formula-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="edit-formula-title">Edit Client Formula — Camille Navarro</h2>
+        <a href="#formula-section" class="modal-close" aria-label="Close modal">✕</a>
+      </div>
+      <form class="modal-form" action="#formula-section">
+        <label>
+          Client Full Name
+          <input type="text" value="Camille Navarro" />
+        </label>
+        <div class="form-row-2">
+          <label>
+            Formula Category
+            <select>
+              <option selected>Color Chemistry</option>
+              <option>Cut &amp; Guard</option>
+              <option>Care &amp; Treatment</option>
+            </select>
+          </label>
+          <label>
+            Ratio / Clipper Guard
+            <input type="text" value="6.1 Ash Blonde + 20vol Developer (1:1.5)" />
+          </label>
+        </div>
+        <label>
+          Processing Time &amp; Sensitivity Notes
+          <textarea rows="3">35 mins • Bond-multiplier added. Avoid direct high heat on mid-lengths.</textarea>
+        </label>
+        <div class="modal-footer">
+          <a href="#formula-section" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Update Formula</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="add-service-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-service-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="add-service-title">Add Studio Service</h2>
+        <a href="#services-section" class="modal-close" aria-label="Close modal">✕</a>
+      </div>
+      <form class="modal-form" action="#services-section">
+        <label>
+          Service Title
+          <input type="text" placeholder="e.g., Silk Press &amp; Botanical Gloss" required />
+        </label>
+        <div class="form-row-2">
+          <label>
+            Rate (PHP)
+            <input type="number" placeholder="1200" />
+          </label>
+          <label>
+            Duration (mins)
+            <input type="number" placeholder="75" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <a href="#services-section" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="delete-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <h2 id="delete-title">Archive Client Formula?</h2>
+        <a href="#formula-section" class="modal-close" aria-label="Close modal">✕</a>
+      </div>
+      <p class="delete-copy">
+        This will remove the saved formula card from the active studio vault. You can re-enter client preferences anytime.
+      </p>
+      <div class="modal-footer">
+        <a href="#formula-section" class="btn btn-secondary">Keep Record</a>
+        <a href="#formula-section" class="btn btn-danger">Delete Formula</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
