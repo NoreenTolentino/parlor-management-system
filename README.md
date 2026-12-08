@@ -2,7 +2,7 @@
 
 A complete management system for a beauty parlor and salon, built with HTML, CSS, and JavaScript. Handle appointments, the point of sale, clients, inventory, staff commissions, and daily sales in one place.
 
-**Live Site:**
+**Live Site:** https://noreentolentino.github.io/parlor-management-system/
 
 ## Features
 
